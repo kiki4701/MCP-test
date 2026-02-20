@@ -5,13 +5,52 @@
 ## 명령어
 
 ```bash
-npm run dev      # 개발 서버 시작
-npm run build    # 프로덕션 빌드
-npm run start    # 프로덕션 서버 실행
-npm run lint     # ESLint 실행
+npm run dev          # 개발 서버 시작
+npm run build        # 프로덕션 빌드
+npm run start        # 프로덕션 서버 실행
+npm run lint         # ESLint 실행
+npm run typecheck    # TypeScript 타입 검사 (tsc --noEmit)
+npm run format       # Prettier 포맷팅 적용
+npm run format:check # Prettier 포맷 검사
 ```
 
-테스트 프레임워크는 설정되어 있지 않습니다. `typecheck` 스크립트도 없으므로 TypeScript 오류는 `npm run build`로 확인하세요.
+테스트 프레임워크는 설정되어 있지 않습니다.
+
+## 코드 품질 도구
+
+### Prettier
+
+`.prettierrc`로 설정됨. `prettier-plugin-tailwindcss`가 포함되어 Tailwind 클래스를 자동 정렬합니다.
+`cn()`, `cva()`, `clsx()` 함수 내부의 클래스도 정렬 대상입니다.
+
+### ESLint
+
+`eslint.config.mjs` (ESLint 9 Flat Config). `next/core-web-vitals` + `next/typescript` + `eslint-config-prettier` 적용.
+
+### Git Hooks (Husky)
+
+- **pre-commit**: lint-staged 실행 (ESLint --fix + Prettier)
+- **commit-msg**: commitlint로 커밋 메시지 형식 검사
+
+### 커밋 메시지 규칙 (Conventional Commits)
+
+`commitlint.config.ts`로 설정됨. 허용 타입:
+
+| 타입       | 용도                       |
+| ---------- | -------------------------- |
+| `feat`     | 새 기능                    |
+| `fix`      | 버그 수정                  |
+| `docs`     | 문서 변경                  |
+| `style`    | 코드 포맷 (로직 변경 없음) |
+| `refactor` | 리팩토링                   |
+| `perf`     | 성능 개선                  |
+| `test`     | 테스트 추가/수정           |
+| `build`    | 빌드 시스템 변경           |
+| `ci`       | CI 설정 변경               |
+| `chore`    | 기타 유지보수              |
+| `revert`   | 커밋 되돌리기              |
+
+예시: `feat: add user profile page`, `fix: resolve session timeout`
 
 ## 아키텍처 개요
 
@@ -62,13 +101,19 @@ const supabase = createClient(); // 동기 호출
 **Server Components 우선** — 상태, 이펙트, 이벤트 핸들러가 필요할 때만 `'use client'`를 추가하세요.
 
 **Next.js 15 async params** — `params`와 `searchParams`는 Promise입니다:
+
 ```typescript
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
 }
 ```
 
 **경로 별칭** — 모든 import에 `@/`를 사용하세요 (프로젝트 루트로 매핑됨):
+
 ```typescript
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -81,6 +126,7 @@ import { cn } from "@/lib/utils";
 ## 개발 가이드
 
 `docs/guides/`에 상세 가이드가 있습니다:
+
 - `nextjs-15.md` — Next.js 15 패턴, Server Components, 비동기 API, 캐싱
 - `component-patterns.md` — 컴포넌트 설계 패턴 (컴포지션, CVA를 활용한 variants, Server/Client 경계)
 - `styling-guide.md` — Tailwind + shadcn/ui 컨벤션, 다크모드, 색상 시스템
