@@ -9,7 +9,9 @@ export interface Profile {
   updated_at: string;
 }
 
-export type ProfileUpdate = Partial<Omit<Profile, "id" | "created_at" | "updated_at">>;
+export type ProfileUpdate = Partial<
+  Omit<Profile, "id" | "created_at" | "updated_at">
+>;
 
 export interface Database {
   public: {
